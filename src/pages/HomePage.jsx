@@ -190,7 +190,7 @@ export default function HomePage() {
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#52635D]">
                   Inspect exact coordinates on Leaflet OpenStreetMap views alongside nearby museums,
-                  parks, and monuments fetched from Overpass API.
+                  beaches, parks, and monuments within a 5–100 km radius.
                 </p>
               </div>
               <Link

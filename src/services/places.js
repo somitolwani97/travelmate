@@ -286,7 +286,9 @@ async function queryArcGisCategory(lat, lon, radiusKm, spec, signal) {
       lon: pLon,
       distanceKm,
       address,
-      description: typeLabel ? `${typeLabel} located ${distanceKm} km away.` : '',
+      description: typeLabel
+      ? `${typeLabel} ${distanceKm === 0 ? 'near city center' : `located ${distanceKm} km away`}.`
+      : '',
       website: website && /^https?:\/\//i.test(website) ? website : '',
     });
   }
@@ -528,10 +530,10 @@ export async function fetchNearbyAttractions({
   if (arcgisItems.length > 0) {
     const payload = {
       items: arcgisItems,
-      provider: 'ArcGIS Places (Fallback)',
+      provider: 'ArcGIS Places',
       radiusKm: nRadius,
       usingFallback: true,
-      notice: geoapifyNotice,
+      notice: '',
     };
     placesCache.set(cacheKey, payload);
     return payload;
@@ -541,10 +543,10 @@ export async function fetchNearbyAttractions({
   const overpassItems = await fetchFromOverpass(nLat, nLon, nRadius, category, signal);
   const payload = {
     items: overpassItems,
-    provider: 'OpenStreetMap Overpass (Fallback)',
+    provider: 'OpenStreetMap',
     radiusKm: nRadius,
     usingFallback: true,
-    notice: geoapifyNotice,
+    notice: '',
   };
   if (overpassItems.length > 0) {
     placesCache.set(cacheKey, payload);

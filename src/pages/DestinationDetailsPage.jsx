@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowUpDown,
@@ -32,6 +32,7 @@ import {
   fetchNearbyAttractions,
 } from '../services/places';
 import { fetchDestinationMedia } from '../services/media';
+import { searchDestinations } from '../services/nominatim';
 import { POPULAR_DESTINATIONS, getFallbackImage } from '../data/popularDestinations';
 import { addRecentLocation } from '../utils/storage';
 
@@ -52,14 +53,51 @@ function formatClock(isoString) {
 }
 
 export default function DestinationDetailsPage() {
+  const { slug } = useParams();
   const [searchParams] = useSearchParams();
 
-  const name = searchParams.get('name') || POPULAR_DESTINATIONS[0].name;
-  const country = searchParams.get('country') || (searchParams.get('name') ? '' : 'India');
-  const region = searchParams.get('region') || '';
-  const lat = parseFloat(searchParams.get('lat') ?? POPULAR_DESTINATIONS[0].lat);
-  const lon = parseFloat(searchParams.get('lon') ?? POPULAR_DESTINATIONS[0].lon);
-  const category = searchParams.get('category') || 'Destination';
+  const normalizedSlug = (slug || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const slugPopular = POPULAR_DESTINATIONS.find(
+    (p) =>
+      p.id.toLowerCase() === normalizedSlug ||
+      p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === normalizedSlug
+  );
+
+  const hasExplicitCoords =
+    searchParams.get('lat') !== null && searchParams.get('lon') !== null;
+
+  const [resolvedSlugPlace, setResolvedSlugPlace] = useState(null);
+  const [resolvingSlug, setResolvingSlug] = useState(false);
+
+  useEffect(() => {
+    if (hasExplicitCoords || slugPopular || !slug) {
+      setResolvedSlugPlace(null);
+      setResolvingSlug(false);
+      return;
+    }
+    const controller = new AbortController();
+    setResolvingSlug(true);
+    const queryText = slug.replace(/-/g, ' ');
+    searchDestinations(queryText, { limit: 1, signal: controller.signal })
+      .then((matches) => {
+        if (!controller.signal.aborted && matches.length > 0) {
+          setResolvedSlugPlace(matches[0]);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!controller.signal.aborted) setResolvingSlug(false);
+      });
+    return () => controller.abort();
+  }, [slug, hasExplicitCoords, slugPopular]);
+
+  const fallbackDest = slugPopular || resolvedSlugPlace || POPULAR_DESTINATIONS[0];
+  const name = searchParams.get('name') || fallbackDest.name;
+  const country = searchParams.get('country') ?? (searchParams.get('name') ? '' : fallbackDest.country);
+  const region = searchParams.get('region') ?? fallbackDest.region ?? '';
+  const lat = parseFloat(searchParams.get('lat') ?? fallbackDest.lat);
+  const lon = parseFloat(searchParams.get('lon') ?? fallbackDest.lon);
+  const category = searchParams.get('category') || fallbackDest.category || 'Destination';
   const matchedPopular = POPULAR_DESTINATIONS.find(
     (p) => p.name.toLowerCase() === name.toLowerCase()
   );
@@ -78,7 +116,6 @@ export default function DestinationDetailsPage() {
   const [radiusKm, setRadiusKm] = useState(DEFAULT_RADIUS_KM);
   const [attractions, setAttractions] = useState([]);
   const [placesProvider, setPlacesProvider] = useState('');
-  const [providerNotice, setProviderNotice] = useState('');
   const [attractionsLoading, setAttractionsLoading] = useState(true);
   const [attractionsError, setAttractionsError] = useState('');
   const [attractionFilter, setAttractionFilter] = useState('All');
@@ -163,7 +200,6 @@ export default function DestinationDetailsPage() {
         if (signal?.aborted) return;
         setAttractions(res.items || []);
         setPlacesProvider(res.provider || 'Places API');
-        setProviderNotice(res.notice || '');
       })
       .catch((err) => {
         if (!signal?.aborted && err.name !== 'AbortError') {
@@ -208,6 +244,14 @@ export default function DestinationDetailsPage() {
     }
     return copy;
   }, [attractions, attractionFilter, sortBy]);
+
+  if (resolvingSlug) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-16">
+        <LoadingSpinner label="Locating destination..." />
+      </div>
+    );
+  }
 
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
     return (
@@ -669,14 +713,6 @@ export default function DestinationDetailsPage() {
               message={attractionsError}
               onRetry={() => loadAttractions(undefined, radiusKm)}
             />
-          </div>
-        )}
-
-        {/* Geoapify Configuration / Fallback Info Banner */}
-        {!attractionsLoading && !attractionsError && providerNotice && (
-          <div className="mt-5 rounded-2xl border border-[#E4DDD2] bg-[#FAF8F5] px-4 py-3 text-xs text-[#52635D]">
-            <span className="font-semibold text-[#11382C]">Data source notice:</span>{' '}
-            {providerNotice}
           </div>
         )}
 

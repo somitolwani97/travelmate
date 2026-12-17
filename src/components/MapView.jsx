@@ -95,11 +95,20 @@ export default function MapView({
     mapInstanceRef.current = map;
     markersLayerRef.current = layerGroup;
 
+    let resizeObserver;
+    if (typeof ResizeObserver !== 'undefined' && mapContainerRef.current) {
+      resizeObserver = new ResizeObserver(() => {
+        map.invalidateSize();
+      });
+      resizeObserver.observe(mapContainerRef.current);
+    }
+
     setTimeout(() => {
       map.invalidateSize();
     }, 150);
 
     return () => {
+      if (resizeObserver) resizeObserver.disconnect();
       map.remove();
       mapInstanceRef.current = null;
       markersLayerRef.current = null;
