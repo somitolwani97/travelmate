@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import {
   CloudSun,
   Code2,
@@ -6,7 +5,6 @@ import {
   Database,
   Globe,
   GraduationCap,
-  Heart,
   Layers,
   Map,
   Sparkles,
@@ -180,36 +178,6 @@ export default function AboutPage() {
           Destination summaries and photographs are additionally enriched via Wikipedia&apos;s
           public REST API with curated travel photography fallbacks.
         </p>
-      </section>
-
-      {/* Academic Info & CTA */}
-      <section className="mt-8 flex flex-col items-start justify-between gap-5 rounded-3xl border border-[#E4DDD2] bg-[#F2EDE4]/80 p-7 sm:flex-row sm:items-center">
-        <div>
-          <h3 className="font-display text-xl font-bold text-[#11382C]">
-            2-Day College Project Showcase
-          </h3>
-          <p className="mt-1 max-w-xl text-sm text-[#4F5F59]">
-            Designed as a zero-backend, API-driven React application showcasing real-time travel
-            discovery, spatial mapping, and responsive UI engineering.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          <Link
-            to="/explore"
-            className="inline-flex items-center gap-2 rounded-full bg-[#11382C] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0D9488]"
-          >
-            <Compass className="h-4 w-4" />
-            Explore Places
-          </Link>
-          <Link
-            to="/favourites"
-            className="inline-flex items-center gap-2 rounded-full border border-[#D4CBBF] bg-white px-5 py-2.5 text-sm font-semibold text-[#11382C] transition hover:border-[#0D9488]"
-          >
-            <Heart className="h-4 w-4 text-[#0D9488]" />
-            My Favourites
-          </Link>
-        </div>
       </section>
     </div>
   );
