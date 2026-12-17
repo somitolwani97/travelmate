@@ -4,7 +4,6 @@ import {
   Compass,
   Database,
   Globe,
-  GraduationCap,
   Layers,
   Map,
   Sparkles,
@@ -53,8 +52,8 @@ export default function AboutPage() {
       {/* Intro Hero */}
       <div className="rounded-3xl bg-gradient-to-br from-[#11382C] via-[#174839] to-[#0D9488] p-8 text-white shadow-lg sm:p-12">
         <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold text-[#A7F3D0]">
-          <GraduationCap className="h-4 w-4" />
-          Academic Web Development Project
+          <Compass className="h-4 w-4" />
+          Smart Travel Discovery Platform
         </div>
         <h1 className="font-display mt-4 text-3xl font-bold sm:text-5xl">
           About TravelMate
@@ -72,7 +71,7 @@ export default function AboutPage() {
         <section className="rounded-3xl border border-[#E4DDD2] bg-white p-7 shadow-xs">
           <div className="flex items-center gap-2.5 text-[#0D9488]">
             <Sparkles className="h-5 w-5" />
-            <h2 className="font-display text-2xl font-bold text-[#11382C]">Project Objectives</h2>
+            <h2 className="font-display text-2xl font-bold text-[#11382C]">Core Objectives</h2>
           </div>
           <ul className="mt-4 space-y-3 text-sm leading-relaxed text-[#43544E]">
             <li className="flex gap-2.5">

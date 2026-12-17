@@ -78,7 +78,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/about" className="transition hover:text-white">
-                  About Project
+                  About TravelMate
                 </Link>
               </li>
             </ul>
@@ -106,7 +106,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 text-xs text-[#9AB5AA] sm:flex-row sm:items-center">
-          <p>TravelMate — Smart Travel Explorer. College Web Development Project.</p>
+          <p>TravelMate — Smart Travel Explorer.</p>
           <p>Map tiles &copy; OpenStreetMap contributors &bull; Weather by Open-Meteo</p>
         </div>
       </div>

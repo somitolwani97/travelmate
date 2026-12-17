@@ -90,7 +90,7 @@ trip planner/
         ├── WeatherExplorerPage.jsx    # Detailed weather dashboard with temperature & rain charts
         ├── ComparePage.jsx            # Side-by-side comparison dashboard for two cities
         ├── FavouritesPage.jsx         # Saved wishlist backed by LocalStorage
-        └── AboutPage.jsx              # Academic project overview, stack & API credits
+        └── AboutPage.jsx              # Platform overview, tech stack & API credits
 ```
 
 ---
