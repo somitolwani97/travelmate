@@ -108,11 +108,11 @@ export default function AboutPage() {
             </li>
             <li className="flex gap-2.5">
               <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#11382C]" />
-              Rich Destination Details pages with interactive Leaflet maps and nearby Overpass sights.
+              Rich Destination Details pages with interactive Leaflet maps and nearby attractions across 5–100 km.
             </li>
             <li className="flex gap-2.5">
               <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#11382C]" />
-              Dedicated Weather Explorer with live conditions, 7-day trend chart, and recent cities.
+              Dedicated Weather Explorer with live conditions, dual 7-day charts, and side-by-side City Comparison.
             </li>
             <li className="flex gap-2.5">
               <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#11382C]" />

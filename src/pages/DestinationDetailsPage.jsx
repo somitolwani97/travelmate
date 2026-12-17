@@ -65,33 +65,45 @@ export default function DestinationDetailsPage() {
 
   const hasExplicitCoords =
     searchParams.get('lat') !== null && searchParams.get('lon') !== null;
+  const needsSlugResolution = !hasExplicitCoords && !slugPopular && Boolean(slug);
 
   const [resolvedSlugPlace, setResolvedSlugPlace] = useState(null);
-  const [resolvingSlug, setResolvingSlug] = useState(false);
+  const [resolvingSlug, setResolvingSlug] = useState(needsSlugResolution);
+  const [slugResolveFailed, setSlugResolveFailed] = useState(false);
 
   useEffect(() => {
-    if (hasExplicitCoords || slugPopular || !slug) {
+    if (!needsSlugResolution) {
       setResolvedSlugPlace(null);
       setResolvingSlug(false);
+      setSlugResolveFailed(false);
       return;
     }
     const controller = new AbortController();
     setResolvingSlug(true);
+    setSlugResolveFailed(false);
     const queryText = slug.replace(/-/g, ' ');
     searchDestinations(queryText, { limit: 1, signal: controller.signal })
       .then((matches) => {
-        if (!controller.signal.aborted && matches.length > 0) {
+        if (controller.signal.aborted) return;
+        if (matches.length > 0) {
           setResolvedSlugPlace(matches[0]);
+        } else {
+          setSlugResolveFailed(true);
         }
       })
-      .catch(() => {})
+      .catch((err) => {
+        if (!controller.signal.aborted && err.name !== 'AbortError') {
+          setSlugResolveFailed(true);
+        }
+      })
       .finally(() => {
         if (!controller.signal.aborted) setResolvingSlug(false);
       });
     return () => controller.abort();
-  }, [slug, hasExplicitCoords, slugPopular]);
+  }, [slug, needsSlugResolution]);
 
   const fallbackDest = slugPopular || resolvedSlugPlace || POPULAR_DESTINATIONS[0];
+  const isReady = !needsSlugResolution || Boolean(resolvedSlugPlace);
   const name = searchParams.get('name') || fallbackDest.name;
   const country = searchParams.get('country') ?? (searchParams.get('name') ? '' : fallbackDest.country);
   const region = searchParams.get('region') ?? fallbackDest.region ?? '';
@@ -143,6 +155,7 @@ export default function DestinationDetailsPage() {
 
   // Record destination in recently viewed/searched locations
   useEffect(() => {
+    if (!isReady) return;
     if (Number.isFinite(lat) && Number.isFinite(lon)) {
       addRecentLocation({
         name,
@@ -155,10 +168,11 @@ export default function DestinationDetailsPage() {
         tagline,
       });
     }
-  }, [name, country, region, lat, lon, category, paramImage, tagline]);
+  }, [isReady, name, country, region, lat, lon, category, paramImage, tagline]);
 
   // Load Media & Description
   useEffect(() => {
+    if (!isReady) return;
     const controller = new AbortController();
     fetchDestinationMedia(
       { name, country, category, existingImage: paramImage },
@@ -168,7 +182,7 @@ export default function DestinationDetailsPage() {
       .catch(() => {});
 
     return () => controller.abort();
-  }, [name, country, category, paramImage]);
+  }, [isReady, name, country, category, paramImage]);
 
   // Load Weather
   const loadWeather = (signal) => {
@@ -185,12 +199,13 @@ export default function DestinationDetailsPage() {
   };
 
   useEffect(() => {
+    if (!isReady) return;
     const controller = new AbortController();
     loadWeather(controller.signal);
     return () => controller.abort();
-  }, [lat, lon]);
+  }, [isReady, lat, lon]);
 
-  // Load Nearby Attractions (Geoapify primary -> Overpass fallback)
+  // Load Nearby Attractions (Geoapify primary -> ArcGIS / Overpass fallback)
   const loadAttractions = (signal, targetRadius = radiusKm) => {
     setAttractionsLoading(true);
     setAttractionsError('');
@@ -214,10 +229,11 @@ export default function DestinationDetailsPage() {
   };
 
   useEffect(() => {
+    if (!isReady) return;
     const controller = new AbortController();
     loadAttractions(controller.signal, radiusKm);
     return () => controller.abort();
-  }, [lat, lon, radiusKm]);
+  }, [isReady, lat, lon, radiusKm]);
 
   const categoryCounts = useMemo(() => {
     const counts = { All: attractions.length };
@@ -253,7 +269,7 @@ export default function DestinationDetailsPage() {
     );
   }
 
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+  if (slugResolveFailed || !Number.isFinite(lat) || !Number.isFinite(lon)) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
         <ErrorBanner

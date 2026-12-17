@@ -4,14 +4,16 @@ const RECENT_LOCATIONS_KEY = 'travelmate_recent_locations_v1';
 export const FAVOURITES_EVENT = 'travelmate:favourites-changed';
 
 export function buildDestinationId(dest) {
-  if (dest.id) return String(dest.id);
   const nameSlug = (dest.name || 'place')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
-  const lat = Number(dest.lat).toFixed(2);
-  const lon = Number(dest.lon).toFixed(2);
-  return `${nameSlug}-${lat}-${lon}`;
+  const latNum = Number(dest.lat);
+  const lonNum = Number(dest.lon);
+  if (Number.isFinite(latNum) && Number.isFinite(lonNum)) {
+    return `${nameSlug}-${latNum.toFixed(2)}-${lonNum.toFixed(2)}`;
+  }
+  return dest.id ? String(dest.id) : nameSlug;
 }
 
 export function buildDestinationUrl(dest) {
